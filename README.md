@@ -1,6 +1,6 @@
 # Con-Jen: Conjoined Twin Detection in Prenatal Ultrasounds
 
-A deep learning medical computer vision pipeline designed to detect conjoined twins from prenatal ultrasound imagery.
+A Deep Learning based medical pipeline designed to detect conjoined twins from prenatal ultrasound imagery.
 
 ## Overview
 Early prenatal identification of conjoined twins is clinically critical for perinatal management and delivery planning, yet standardized automated computer vision baselines for this rare condition do not exist. **Con-Jen** explores deep classification workflows tailored to prenatal ultrasound scans under limited-data constraints.
@@ -20,7 +20,7 @@ Early prenatal identification of conjoined twins is clinically critical for peri
 
 ## Tech Stack
 - **Language:** Python
-- **Deep Learning & Vision:** TensorFlow / Keras, NumPy, OpenCV / PIL
+- **Deep Learning & Vision:** TensorFlow / Keras, NumPy/ PIL
 - **Data Analysis & Visualization:** Pandas, Matplotlib, Scikit-learn
 
 ## How to Run
@@ -32,6 +32,5 @@ Early prenatal identification of conjoined twins is clinically critical for peri
 2. Open the Jupyter Notebook in Google Colab or JupyterLab and run the cells sequentially.
 
 3. https://con-jen-mzpmtxmuktrkexvbboj6ms.streamlit.app/ — Streamlit web application for running inference on uploaded ultrasound images.
-
 ## Disclaimer
 *This project is an exploratory academic research prototype and is not intended for strict clinical diagnosis.*
