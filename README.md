@@ -28,5 +28,7 @@ Early prenatal identification of conjoined twins is clinically critical for peri
    ```
 2. Open the Jupyter Notebook in Google Colab or JupyterLab and run the cells sequentially.
 
+3. `app.py` — Streamlit web application for running inference on uploaded ultrasound images.
+
 ## Disclaimer
 *This project is an exploratory academic research prototype and is not intended for strict clinical diagnosis.*
