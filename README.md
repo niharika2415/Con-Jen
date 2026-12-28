@@ -12,8 +12,11 @@ Early prenatal identification of conjoined twins is clinically critical for peri
 - **Evaluation:** Evaluated with a primary focus on **diagnostic sensitivity (recall)** alongside precision, F1-score, and validation loss curves to minimize false negatives in clinical screening.
 
 ## Repository Structure
-- `*.ipynb` — End-to-end Jupyter Notebook containing data preprocessing, augmentation, model training, and evaluation workflows.
-- `README.md` — Project overview, methodology, and setup instructions.
+- `*.ipynb` - End-to-end Jupyter Notebook containing data preprocessing, augmentation, model training, and evaluation workflows.
+- `README.md` - Project overview, methodology, and setup instructions.
+- `requirements.txt` - Required libraries to launch the web interface.
+- `app.py` - The web interface code.
+- `ConJen_hdf5`
 
 ## Tech Stack
 - **Language:** Python
@@ -28,7 +31,7 @@ Early prenatal identification of conjoined twins is clinically critical for peri
    ```
 2. Open the Jupyter Notebook in Google Colab or JupyterLab and run the cells sequentially.
 
-3. `app.py` — Streamlit web application for running inference on uploaded ultrasound images.
+3. https://con-jen-mzpmtxmuktrkexvbboj6ms.streamlit.app/ — Streamlit web application for running inference on uploaded ultrasound images.
 
 ## Disclaimer
 *This project is an exploratory academic research prototype and is not intended for strict clinical diagnosis.*
