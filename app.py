@@ -61,7 +61,7 @@ def predict_image_class(model, image_file):
     img_array = keras.preprocessing.image.img_to_array(img) / 255.0
     img_array = np.expand_dims(img_array, axis=0)
     predictions = model.predict(img_array)[0]
-    label = "Conjoined Twins" if np.argmax(predictions) == 1 else "Healthy Baby"
+    label = "Conjoined Twins" if np.argmax(predictions) == 0 else "Healthy Baby"
     confidence = float(np.max(predictions)) * 100
     return label, confidence
 
