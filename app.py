@@ -25,19 +25,19 @@ def load_model():
     ])
     model.build((None, IMG_WIDTH, IMG_HEIGHT, 3))
 
-    # Extract all saved weight arrays from the legacy HDF5 file by exact tensor name
+    # Collect all weight datasets from HDF5 keyed by (layer_name, weight_short_name)
     saved_weights = {}
     with h5py.File(MODEL_PATH, "r") as f:
-        weights_group = f["model_weights"]
         def collect(name, obj):
             if isinstance(obj, h5py.Dataset):
-                # Store by short suffix (e.g. 'Conv1/kernel:0' or 'dense/kernel:0')
                 parts = name.split("/")
-                key = "/".join(parts[-2:]) if len(parts) >= 2 else name
-                saved_weights[key] = obj[()]
-        weights_group.visititems(collect)
+                w_short = parts[-1].split(":")[0]  # e.g., 'kernel', 'bias', 'gamma', 'beta'
+                # Check all parent group names for the layer name
+                for parent in parts[:-1]:
+                    saved_weights[(parent, w_short, obj.shape)] = obj[()]
+        f["model_weights"].visititems(collect)
 
-    # Match weights into our reconstructed Keras 3 model
+    loaded_count = 0
     for layer in [base_model] + model.layers[1:]:
         sublayers = layer.layers if hasattr(layer, "layers") else [layer]
         for sub in sublayers:
@@ -45,25 +45,25 @@ def load_model():
                 continue
             new_w = []
             for w in sub.weights:
-                w_name = w.name.split(":")[0]
-                short_key = f"{sub.name}/{w_name}"
-                # Find matching dataset in HDF5
-                match = None
-                for k, arr in saved_weights.items():
-                    if k.split(":")[0] == short_key and arr.shape == tuple(w.shape):
-                        match = arr
-                        break
-                new_w.append(match if match is not None else w.numpy())
+                w_short = w.name.split(":")[0].split("/")[-1]
+                key = (sub.name, w_short, tuple(w.shape))
+                if key in saved_weights:
+                    new_w.append(saved_weights[key])
+                    loaded_count += 1
+                else:
+                    new_w.append(w.numpy())
             sub.set_weights(new_w)
 
-    return model
+    return model, loaded_count
 
 def predict_image_class(model, image_file):
     img = keras.preprocessing.image.load_img(image_file, target_size=(IMG_WIDTH, IMG_HEIGHT))
     img_array = keras.preprocessing.image.img_to_array(img) / 255.0
     img_array = np.expand_dims(img_array, axis=0)
-    predictions = model.predict(img_array)
-    return "Conjoined Twins" if np.argmax(predictions[0]) == 1 else "Healthy Baby"
+    predictions = model.predict(img_array)[0]
+    label = "Conjoined Twins" if np.argmax(predictions) == 1 else "Healthy Baby"
+    confidence = float(np.max(predictions)) * 100
+    return label, confidence
 
 st.title("Con-Jen: Prenatal Ultrasound Classifier")
 
@@ -73,6 +73,7 @@ else:
     uploaded_file = st.file_uploader("Upload an ultrasound image", type=["jpg", "jpeg", "png"])
     if uploaded_file is not None:
         with st.spinner("Running inference..."):
-            model = load_model()
-            result = predict_image_class(model, uploaded_file)
-        st.success(f"Predicted Class: {result}")
+            model, loaded_count = load_model()
+            result, confidence = predict_image_class(model, uploaded_file)
+        st.caption(f"Loaded {loaded_count} trained weight tensors from {MODEL_PATH}")
+        st.success(f"Predicted Class: **{result}** ({confidence:.1f}% confidence)")
